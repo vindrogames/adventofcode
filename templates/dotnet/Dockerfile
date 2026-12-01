@@ -1,29 +1,12 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0
-# Install the xz-utils package
+ARG DOTNET_VERSION=10.0
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}
 
-ARG USERNAME=fgimenez
-ARG USER_UID=1000
-ARG USER_GID=$USER_UID
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_NOLOGO=1
 
-# Create the user
-RUN groupadd --gid $USER_GID $USERNAME \
-    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
-    #
-    # [Optional] Add sudo support. Omit if you don't need to install software after connecting.
-    && apt-get update \
-    && apt-get install -y sudo \
-    && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
-    && chmod 0440 /etc/sudoers.d/$USERNAME
+# The Ubuntu-based SDK image already has user "ubuntu" (UID/GID 1000)
+USER ubuntu
+WORKDIR /src
 
-# ********************************************************
-# * Anything else you want to do like clean up goes here *
-# ********************************************************
-
-RUN apt-get update && apt-get -y install ssh
-
-# [Optional] Set the default user. Omit if you want to keep the default as root.
-USER $USERNAME
-
-RUN dotnet dev-certs https --clean
-RUN dotnet dev-certs https --verbose
-RUN dotnet --version
+# Do the CLI first-run setup once, otherwise every --rm container warns about workloads
+RUN dotnet workload list > /dev/null 2>&1

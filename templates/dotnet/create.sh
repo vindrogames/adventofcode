@@ -1,1 +1,7 @@
-docker run -v $(pwd)/src:$(pwd)/src -it $IMAGE sh -c "cd $(pwd)/src; dotnet new console --framework $FRAMEWORK --name $PROJECT -o ."
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./.public-env
+mkdir -p src
+docker run --rm -it -v "$PWD/src":/src "$IMAGE" \
+  dotnet new console --framework "$FRAMEWORK" --name "$PROJECT" -o .

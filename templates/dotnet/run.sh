@@ -1,1 +1,5 @@
-docker run -v $(pwd)/src:$(pwd)/src -it $IMAGE sh -c "cd $(pwd)/src; dotnet run"
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./.public-env
+docker run --rm -it -v "$PWD/src":/src "$IMAGE" dotnet run "$@"
